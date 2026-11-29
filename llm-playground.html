@@ -1,0 +1,2793 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AETHER LAB // Ultimate LLM Playground</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap"
+    rel="stylesheet" />
+
+  <script src="https://cdn.jsdelivr.net/npm/marked@12.0.2/marked.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/dompurify@3.1.6/dist/purify.min.js"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css" />
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/lucide@0.468.0/dist/umd/lucide.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
+
+  <style>
+    :root {
+      --bg-void: #05070c;
+      --bg-s0: #0b0f19;
+      --bg-s1: #111726;
+      --bg-s2: #172035;
+      --bg-s3: #1f2a44;
+      --bg-glass: rgba(11, 15, 25, 0.78);
+
+      --flame: #ff5722;
+      --flame-glow: rgba(255, 87, 34, 0.35);
+      --amber: #ff9800;
+      --amber-sub: rgba(255, 152, 0, 0.14);
+      --cyan: #00f2fe;
+      --cyan-mid: #06b6d4;
+      --cyan-sub: rgba(6, 182, 212, 0.14);
+      --purple: #8b5cf6;
+      --purple-sub: rgba(139, 92, 246, 0.14);
+      --emerald: #10b981;
+      --emerald-sub: rgba(16, 185, 129, 0.14);
+      --rose: #f43f5e;
+
+      --text-pri: #f8fafc;
+      --text-sec: #94a3b8;
+      --text-muted: #64748b;
+      --border-sub: rgba(255, 255, 255, 0.08);
+      --border-mid: rgba(255, 255, 255, 0.15);
+
+      --r-sm: 6px;
+      --r-md: 10px;
+      --r-lg: 16px;
+    }
+
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html,
+    body {
+      height: 100%;
+      overflow: hidden;
+    }
+
+    body {
+      font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+      font-size: 13px;
+      background: var(--bg-void);
+      background-image:
+        radial-gradient(circle at 15% 15%, rgba(255, 87, 34, 0.08), transparent 35%),
+        radial-gradient(circle at 85% 80%, rgba(0, 242, 254, 0.07), transparent 40%),
+        radial-gradient(rgba(255, 255, 255, 0.04) 1px, transparent 1px);
+      background-size: 100% 100%, 100% 100%, 24px 24px;
+      color: var(--text-pri);
+      display: flex;
+      flex-direction: column;
+    }
+
+    code,
+    pre,
+    .mono {
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    #neuralCanvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 0;
+      opacity: 0.45;
+    }
+
+    /* TOPBAR */
+    .topbar {
+      height: 52px;
+      background: rgba(11, 15, 25, 0.88);
+      backdrop-filter: blur(16px);
+      border-bottom: 1px solid var(--border-sub);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 16px;
+      z-index: 40;
+      flex-shrink: 0;
+    }
+
+    .topbar-left,
+    .topbar-right {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      cursor: pointer;
+    }
+
+    .brand-hex {
+      width: 32px;
+      height: 32px;
+      border-radius: 9px;
+      background: linear-gradient(135deg, var(--flame), var(--amber), var(--cyan));
+      display: grid;
+      place-items: center;
+      font-size: 16px;
+      box-shadow: 0 0 18px var(--flame-glow);
+    }
+
+    .brand-name {
+      font-family: 'Space Grotesk', sans-serif;
+      font-weight: 700;
+      font-size: 15px;
+      letter-spacing: -0.3px;
+    }
+
+    .brand-tag {
+      font-size: 9px;
+      font-weight: 800;
+      letter-spacing: 0.8px;
+      padding: 2px 7px;
+      border-radius: 12px;
+      background: linear-gradient(90deg, rgba(255, 87, 34, 0.2), rgba(0, 242, 254, 0.2));
+      color: var(--amber);
+      border: 1px solid rgba(255, 152, 0, 0.35);
+    }
+
+    .mode-nav {
+      display: flex;
+      background: var(--bg-s1);
+      border: 1px solid var(--border-sub);
+      border-radius: var(--r-md);
+      padding: 3px;
+      gap: 3px;
+      margin-left: 10px;
+    }
+
+    .mode-btn {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 11px;
+      border-radius: var(--r-sm);
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-sec);
+      background: transparent;
+      border: 1px solid transparent;
+      cursor: pointer;
+      transition: all 0.18s;
+    }
+
+    .mode-btn:hover {
+      color: var(--text-pri);
+      background: var(--bg-s2);
+    }
+
+    .mode-btn.active {
+      background: linear-gradient(135deg, rgba(255, 87, 34, 0.22), rgba(255, 152, 0, 0.12));
+      color: var(--amber);
+      border-color: rgba(255, 152, 0, 0.4);
+    }
+
+    .pill {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 10px;
+      border-radius: 20px;
+      font-size: 11px;
+      font-weight: 600;
+      background: var(--bg-s1);
+      border: 1px solid var(--border-sub);
+      color: var(--text-sec);
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .pill:hover {
+      border-color: var(--border-mid);
+      color: var(--text-pri);
+    }
+
+    .pill.active {
+      color: var(--amber);
+      border-color: rgba(255, 152, 0, 0.4);
+    }
+
+    .dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--cyan);
+      box-shadow: 0 0 8px var(--cyan);
+    }
+
+    .dot.live {
+      background: var(--emerald);
+      box-shadow: 0 0 8px var(--emerald);
+    }
+
+    .btn-top {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 12px;
+      border-radius: var(--r-md);
+      font-size: 12px;
+      font-weight: 600;
+      background: var(--bg-s1);
+      color: var(--text-pri);
+      border: 1px solid var(--border-mid);
+      cursor: pointer;
+      transition: all 0.18s;
+    }
+
+    .btn-top:hover {
+      background: var(--bg-s2);
+    }
+
+    .btn-run {
+      background: linear-gradient(135deg, var(--flame), var(--amber));
+      color: #fff;
+      border: none;
+      box-shadow: 0 2px 14px var(--flame-glow);
+    }
+
+    .btn-run:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 4px 20px rgba(255, 87, 34, 0.55);
+    }
+
+    /* WORKSPACE */
+    .workspace {
+      flex: 1;
+      display: flex;
+      overflow: hidden;
+      position: relative;
+      z-index: 10;
+    }
+
+    .sidebar-left,
+    .sidebar-right {
+      background: var(--bg-glass);
+      backdrop-filter: blur(18px);
+      display: flex;
+      flex-direction: column;
+      flex-shrink: 0;
+      overflow-y: auto;
+    }
+
+    .sidebar-left {
+      width: 275px;
+      border-right: 1px solid var(--border-sub);
+    }
+
+    .sidebar-right {
+      width: 325px;
+      border-left: 1px solid var(--border-sub);
+    }
+
+    .sidebar-left::-webkit-scrollbar,
+    .sidebar-right::-webkit-scrollbar,
+    .chat-stream::-webkit-scrollbar,
+    .structured-wrap::-webkit-scrollbar {
+      width: 5px;
+    }
+
+    .sidebar-left::-webkit-scrollbar-thumb,
+    .sidebar-right::-webkit-scrollbar-thumb,
+    .chat-stream::-webkit-scrollbar-thumb,
+    .structured-wrap::-webkit-scrollbar-thumb {
+      background: var(--border-mid);
+      border-radius: 4px;
+    }
+
+    .block {
+      padding: 13px 15px;
+      border-bottom: 1px solid var(--border-sub);
+    }
+
+    .block-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: 0.9px;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      margin-bottom: 10px;
+    }
+
+    .block-action {
+      background: none;
+      border: none;
+      color: var(--amber);
+      font-size: 10px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    /* PROVIDERS */
+    .provider-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+
+    .prov-card {
+      padding: 8px;
+      border-radius: var(--r-md);
+      background: var(--bg-s1);
+      border: 1px solid var(--border-sub);
+      cursor: pointer;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      transition: all 0.18s;
+    }
+
+    .prov-card:hover {
+      background: var(--bg-s2);
+      border-color: var(--border-mid);
+    }
+
+    .prov-card.active {
+      background: linear-gradient(145deg, rgba(255, 87, 34, 0.2), rgba(255, 152, 0, 0.08));
+      border-color: var(--flame);
+      box-shadow: 0 0 12px var(--flame-glow);
+    }
+
+    .prov-name {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--text-pri);
+    }
+
+    .prov-sub {
+      font-size: 9px;
+      color: var(--amber);
+    }
+
+    select.studio-select,
+    input.studio-input {
+      width: 100%;
+      background: var(--bg-s1);
+      border: 1px solid var(--border-mid);
+      border-radius: var(--r-sm);
+      color: var(--text-pri);
+      padding: 7px 10px;
+      font-size: 12px;
+      outline: none;
+    }
+
+    select.studio-select:focus,
+    input.studio-input:focus {
+      border-color: var(--flame);
+    }
+
+    .sim-box {
+      margin-top: 8px;
+      padding: 9px 10px;
+      border-radius: var(--r-md);
+      background: linear-gradient(90deg, rgba(0, 242, 254, 0.08), rgba(139, 92, 246, 0.08));
+      border: 1px dashed rgba(0, 242, 254, 0.35);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    /* SWITCH */
+    .switch-ui {
+      position: relative;
+      width: 34px;
+      height: 18px;
+      flex-shrink: 0;
+    }
+
+    .switch-ui input {
+      opacity: 0;
+      width: 0;
+      height: 0;
+    }
+
+    .switch-track {
+      position: absolute;
+      inset: 0;
+      background: var(--bg-s3);
+      border: 1px solid var(--border-mid);
+      border-radius: 20px;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+
+    .switch-track::before {
+      content: "";
+      position: absolute;
+      width: 12px;
+      height: 12px;
+      left: 2px;
+      bottom: 2px;
+      background: #fff;
+      border-radius: 50%;
+      transition: 0.2s;
+    }
+
+    .switch-ui input:checked+.switch-track {
+      background: var(--flame);
+      border-color: var(--flame);
+    }
+
+    .switch-ui input:checked+.switch-track::before {
+      transform: translateX(16px);
+    }
+
+    /* CHIPS */
+    .chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .chip {
+      font-size: 11px;
+      font-weight: 600;
+      padding: 5px 9px;
+      border-radius: 20px;
+      background: var(--bg-s1);
+      border: 1px solid var(--border-sub);
+      color: var(--text-sec);
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .chip:hover {
+      color: var(--text-pri);
+      border-color: var(--border-mid);
+    }
+
+    .chip.active {
+      background: var(--amber-sub);
+      color: var(--amber);
+      border-color: rgba(255, 152, 0, 0.45);
+    }
+
+    /* CENTER STAGE */
+    .center-stage {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      position: relative;
+    }
+
+    .sys-bar {
+      background: rgba(11, 15, 25, 0.85);
+      border-bottom: 1px solid var(--border-sub);
+      padding: 9px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .sys-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: 0.8px;
+      color: var(--amber);
+      cursor: pointer;
+    }
+
+    .sys-textarea {
+      width: 100%;
+      min-height: 42px;
+      max-height: 96px;
+      background: var(--bg-s1);
+      border: 1px solid var(--border-sub);
+      border-radius: var(--r-sm);
+      padding: 7px 11px;
+      color: var(--text-pri);
+      font-family: inherit;
+      font-size: 12px;
+      line-height: 1.45;
+      outline: none;
+      resize: vertical;
+    }
+
+    .sys-textarea:focus {
+      border-color: var(--flame);
+    }
+
+    .view-pane {
+      display: none;
+      flex: 1;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .view-pane.active {
+      display: flex;
+    }
+
+    .chat-stream {
+      flex: 1;
+      overflow-y: auto;
+      padding: 22px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    /* HERO */
+    .hero-empty {
+      margin: auto;
+      max-width: 600px;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .hero-orb {
+      width: 70px;
+      height: 70px;
+      border-radius: 20px;
+      background: linear-gradient(135deg, rgba(255, 87, 34, 0.22), rgba(0, 242, 254, 0.14));
+      border: 1px solid rgba(255, 87, 34, 0.45);
+      display: grid;
+      place-items: center;
+      font-size: 30px;
+      box-shadow: 0 0 36px var(--flame-glow);
+      position: relative;
+    }
+
+    .hero-orb::after {
+      content: "";
+      position: absolute;
+      inset: -7px;
+      border-radius: 25px;
+      border: 1px dashed rgba(255, 152, 0, 0.35);
+      animation: spin 18s linear infinite;
+    }
+
+    @keyframes spin {
+      to {
+        transform: rotate(360deg);
+      }
+    }
+
+    .hero-title {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 25px;
+      font-weight: 700;
+      background: linear-gradient(135deg, #fff 35%, #ff9800 75%, #00f2fe 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .hero-sub {
+      font-size: 13px;
+      color: var(--text-sec);
+      line-height: 1.55;
+      max-width: 460px;
+    }
+
+    .starter-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      width: 100%;
+      margin-top: 6px;
+    }
+
+    .starter-card {
+      background: rgba(17, 23, 38, 0.78);
+      border: 1px solid var(--border-sub);
+      border-radius: var(--r-md);
+      padding: 12px;
+      text-align: left;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      transition: all 0.2s;
+    }
+
+    .starter-card:hover {
+      border-color: var(--flame);
+      transform: translateY(-2px);
+      box-shadow: 0 6px 20px rgba(255, 87, 34, 0.16);
+      background: var(--bg-s2);
+    }
+
+    .starter-tag {
+      font-size: 9px;
+      font-weight: 800;
+      color: var(--amber);
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+    }
+
+    .starter-txt {
+      font-size: 11px;
+      color: var(--text-pri);
+      line-height: 1.4;
+    }
+
+    /* MESSAGES */
+    .msg-row {
+      display: flex;
+      gap: 12px;
+      animation: fadeInUp 0.22s ease-out;
+    }
+
+    @keyframes fadeInUp {
+      from {
+        opacity: 0;
+        transform: translateY(8px);
+      }
+
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .msg-row.user {
+      flex-direction: row-reverse;
+    }
+
+    .msg-avatar {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      display: grid;
+      place-items: center;
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+
+    .msg-row.user .msg-avatar {
+      background: linear-gradient(135deg, var(--flame), var(--amber));
+      color: #fff;
+    }
+
+    .msg-row.assistant .msg-avatar {
+      background: var(--bg-s2);
+      border: 1px solid var(--border-mid);
+      color: var(--cyan);
+    }
+
+    .msg-card {
+      max-width: 80%;
+      border-radius: var(--r-lg);
+      padding: 12px 16px;
+      line-height: 1.6;
+    }
+
+    .msg-row.user .msg-card {
+      background: linear-gradient(135deg, rgba(255, 87, 34, 0.16), rgba(255, 152, 0, 0.07));
+      border: 1px solid rgba(255, 87, 34, 0.35);
+    }
+
+    .msg-row.assistant .msg-card {
+      background: rgba(17, 23, 38, 0.92);
+      border: 1px solid var(--border-sub);
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.45);
+    }
+
+    .msg-card p {
+      margin-bottom: 8px;
+    }
+
+    .msg-card p:last-child {
+      margin-bottom: 0;
+    }
+
+    .msg-card pre {
+      background: #0d1117;
+      border: 1px solid var(--border-sub);
+      border-radius: var(--r-sm);
+      padding: 10px 12px;
+      margin: 8px 0;
+      overflow-x: auto;
+    }
+
+    .msg-card code {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 12px;
+    }
+
+    .reasoning-box {
+      background: rgba(255, 152, 0, 0.08);
+      border-left: 3px solid var(--amber);
+      border-radius: 4px;
+      padding: 8px 11px;
+      font-size: 11px;
+      color: var(--amber);
+      margin-bottom: 10px;
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    .stream-cursor {
+      display: inline-block;
+      width: 7px;
+      height: 14px;
+      background: var(--flame);
+      animation: blink 0.7s infinite;
+      vertical-align: middle;
+      margin-left: 3px;
+    }
+
+    @keyframes blink {
+      50% {
+        opacity: 0;
+      }
+    }
+
+    /* INPUT DOCK */
+    .input-dock {
+      padding: 14px 22px;
+      background: rgba(11, 15, 25, 0.9);
+      border-top: 1px solid var(--border-sub);
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    .dock-box {
+      background: var(--bg-s1);
+      border: 1px solid var(--border-mid);
+      border-radius: var(--r-lg);
+      padding: 9px 13px;
+      display: flex;
+      align-items: flex-end;
+      gap: 10px;
+    }
+
+    .dock-box:focus-within {
+      border-color: var(--flame);
+      box-shadow: 0 0 0 3px var(--flame-glow);
+    }
+
+    .main-textarea {
+      flex: 1;
+      background: transparent;
+      border: none;
+      outline: none;
+      color: var(--text-pri);
+      font-family: inherit;
+      font-size: 13px;
+      line-height: 1.5;
+      min-height: 24px;
+      max-height: 150px;
+      resize: none;
+    }
+
+    .send-btn {
+      width: 38px;
+      height: 38px;
+      border-radius: 11px;
+      background: linear-gradient(135deg, var(--flame), var(--amber));
+      border: none;
+      color: #fff;
+      font-size: 16px;
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+      box-shadow: 0 2px 14px var(--flame-glow);
+      flex-shrink: 0;
+    }
+
+    .send-btn:hover {
+      transform: scale(1.06);
+    }
+
+    .dock-meta {
+      display: flex;
+      justify-content: space-between;
+      font-size: 11px;
+      color: var(--text-muted);
+      padding: 0 4px;
+    }
+
+    /* FEW-SHOT TABLE & FREEFORM */
+    .structured-wrap {
+      flex: 1;
+      overflow-y: auto;
+      padding: 22px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .table-examples {
+      width: 100%;
+      border-collapse: separate;
+      border-spacing: 0 8px;
+    }
+
+    .table-examples th {
+      font-size: 10px;
+      font-weight: 800;
+      color: var(--text-muted);
+      text-align: left;
+      padding: 0 10px;
+      text-transform: uppercase;
+    }
+
+    .example-row td {
+      background: var(--bg-s1);
+      padding: 8px;
+      border-top: 1px solid var(--border-sub);
+      border-bottom: 1px solid var(--border-sub);
+    }
+
+    .example-row td:first-child {
+      border-left: 1px solid var(--border-sub);
+      border-radius: 8px 0 0 8px;
+    }
+
+    .example-row td:last-child {
+      border-right: 1px solid var(--border-sub);
+      border-radius: 0 8px 8px 0;
+      text-align: center;
+    }
+
+    .ex-ta {
+      width: 100%;
+      min-height: 48px;
+      background: var(--bg-s2);
+      border: 1px solid var(--border-sub);
+      border-radius: 6px;
+      color: var(--text-pri);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11.5px;
+      padding: 7px 9px;
+      outline: none;
+      resize: vertical;
+    }
+
+    .ex-ta:focus {
+      border-color: var(--flame);
+    }
+
+    /* RIGHT TELEMETRY + SLIDERS + LIVE SAMPLING VISUALIZER */
+    .hud-card {
+      margin: 12px 14px 4px;
+      padding: 12px;
+      border-radius: var(--r-lg);
+      background: linear-gradient(145deg, rgba(23, 32, 53, 0.88), rgba(11, 15, 25, 0.95));
+      border: 1px solid var(--border-mid);
+    }
+
+    .hud-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 7px;
+      margin-top: 8px;
+      text-align: center;
+    }
+
+    .hud-stat {
+      background: var(--bg-s1);
+      border: 1px solid var(--border-sub);
+      border-radius: 8px;
+      padding: 7px 4px;
+    }
+
+    .hud-val {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--text-pri);
+    }
+
+    .hud-sub {
+      font-size: 9px;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .tune-group {
+      display: flex;
+      flex-direction: column;
+      gap: 13px;
+    }
+
+    .tune-head {
+      display: flex;
+      justify-content: space-between;
+      font-size: 11px;
+      margin-bottom: 5px;
+    }
+
+    .tune-name {
+      font-weight: 600;
+      color: var(--text-sec);
+    }
+
+    .tune-val {
+      font-family: 'JetBrains Mono', monospace;
+      color: var(--amber);
+      font-weight: 700;
+    }
+
+    .tune-hint {
+      font-size: 10px;
+      color: var(--text-muted);
+      margin-top: 3px;
+    }
+
+    input[type=range] {
+      appearance: none;
+      -webkit-appearance: none;
+      width: 100%;
+      height: 5px;
+      background: linear-gradient(to right, var(--flame) 0%, var(--amber) var(--pct, 50%), var(--bg-s3) var(--pct, 50%));
+      border-radius: 4px;
+      outline: none;
+      cursor: pointer;
+    }
+
+    input[type=range]::-webkit-slider-thumb {
+      appearance: none;
+      -webkit-appearance: none;
+      width: 15px;
+      height: 15px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--flame), var(--amber));
+      border: 2px solid var(--bg-s0);
+      box-shadow: 0 0 10px var(--flame-glow);
+      cursor: pointer;
+    }
+
+    input[type=range]::-moz-range-thumb {
+      width: 15px;
+      height: 15px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--flame), var(--amber));
+      border: 2px solid var(--bg-s0);
+      cursor: pointer;
+    }
+
+    /* LIVE SAMPLING DISTRIBUTION VISUALIZER */
+    .sampler-viz {
+      background: var(--bg-s1);
+      border: 1px solid var(--border-sub);
+      border-radius: var(--r-md);
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    .sampler-bars {
+      display: flex;
+      align-items: flex-end;
+      gap: 4px;
+      height: 68px;
+      padding-top: 6px;
+    }
+
+    .sampler-col {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      height: 100%;
+      justify-content: flex-end;
+    }
+
+    .sampler-bar {
+      width: 100%;
+      border-radius: 4px 4px 0 0;
+      transition: height 0.2s ease, opacity 0.2s ease, background 0.2s ease;
+      background: linear-gradient(to top, var(--flame), var(--amber));
+    }
+
+    .sampler-bar.culled {
+      background: var(--bg-s3);
+      opacity: 0.35;
+    }
+
+    .sampler-tok {
+      font-size: 9px;
+      font-family: 'JetBrains Mono', monospace;
+      color: var(--text-muted);
+    }
+
+    /* PROMPT QUALITY METER */
+    .quality-ring-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 8px;
+    }
+
+    .quality-score {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 16px;
+      font-weight: 800;
+      color: var(--cyan);
+    }
+
+    .quality-bar {
+      height: 6px;
+      background: var(--bg-s3);
+      border-radius: 4px;
+      overflow: hidden;
+      margin-bottom: 8px;
+    }
+
+    .quality-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--flame), var(--amber), var(--cyan));
+      transition: width 0.3s;
+    }
+
+    .doc-item {
+      font-size: 11px;
+      color: var(--text-sec);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: 4px;
+    }
+
+    /* MODAL */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.72);
+      backdrop-filter: blur(8px);
+      display: grid;
+      place-items: center;
+      z-index: 1000;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s;
+    }
+
+    .modal-backdrop.open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .modal-window {
+      width: 92%;
+      max-width: 660px;
+      background: var(--bg-s0);
+      border: 1px solid var(--border-mid);
+      border-radius: 18px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.8);
+      overflow: hidden;
+    }
+
+    .modal-head {
+      padding: 15px 18px;
+      border-bottom: 1px solid var(--border-sub);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .modal-tabs {
+      display: flex;
+      background: var(--bg-s1);
+      padding: 3px;
+      border-radius: 8px;
+      gap: 3px;
+    }
+
+    .modal-tab {
+      padding: 4px 10px;
+      border-radius: 6px;
+      font-size: 11px;
+      font-weight: 600;
+      background: transparent;
+      border: none;
+      color: var(--text-sec);
+      cursor: pointer;
+    }
+
+    .modal-tab.active {
+      background: var(--amber-sub);
+      color: var(--amber);
+    }
+
+    .modal-body {
+      padding: 18px;
+      max-height: 400px;
+      overflow-y: auto;
+    }
+
+    .code-pre {
+      background: #0d1117;
+      border: 1px solid var(--border-sub);
+      border-radius: 10px;
+      padding: 14px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 12px;
+      color: #e6edf3;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+
+    .modal-foot {
+      padding: 12px 18px;
+      border-top: 1px solid var(--border-sub);
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+    }
+
+    .toast-pill {
+      position: fixed;
+      bottom: 22px;
+      left: 50%;
+      transform: translateX(-50%) translateY(40px);
+      background: var(--bg-s3);
+      border: 1px solid var(--border-mid);
+      border-radius: 28px;
+      padding: 8px 16px;
+      font-size: 12px;
+      font-weight: 600;
+      color: #fff;
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.25s;
+      z-index: 2000;
+    }
+
+    .toast-pill.show {
+      transform: translateX(-50%) translateY(0);
+      opacity: 1;
+    }
+
+    /* COMPARE A/B ARENA */
+    .compare-wrap {
+      flex: 1;
+      overflow-y: auto;
+      padding: 18px 22px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .compare-wrap::-webkit-scrollbar {
+      width: 5px;
+    }
+
+    .compare-wrap::-webkit-scrollbar-thumb {
+      background: var(--border-mid);
+      border-radius: 4px;
+    }
+
+    .compare-prompt-bar {
+      background: var(--bg-s0);
+      border: 1px solid var(--border-mid);
+      border-radius: var(--r-lg);
+      padding: 12px 14px;
+      display: flex;
+      gap: 10px;
+      align-items: flex-end;
+    }
+
+    .compare-prompt-bar textarea {
+      flex: 1;
+      background: transparent;
+      border: none;
+      outline: none;
+      color: var(--text-pri);
+      font-family: inherit;
+      font-size: 13px;
+      line-height: 1.45;
+      min-height: 36px;
+      max-height: 100px;
+      resize: vertical;
+    }
+
+    .compare-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+      flex: 1;
+      min-height: 380px;
+    }
+
+    .compare-card {
+      background: rgba(11, 15, 25, 0.88);
+      border: 1px solid var(--border-mid);
+      border-radius: var(--r-lg);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      box-shadow: 0 8px 26px rgba(0, 0, 0, 0.45);
+    }
+
+    .compare-card.winner {
+      border-color: var(--emerald);
+      box-shadow: 0 0 22px rgba(16, 185, 129, 0.22);
+    }
+
+    .compare-head {
+      padding: 12px 14px;
+      background: var(--bg-s1);
+      border-bottom: 1px solid var(--border-sub);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .compare-title-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .compare-id {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 700;
+      font-size: 13px;
+    }
+
+    .cmp-badge {
+      width: 24px;
+      height: 24px;
+      border-radius: 7px;
+      display: grid;
+      place-items: center;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 12px;
+      font-weight: 800;
+      color: #fff;
+    }
+
+    .cmp-badge.a {
+      background: linear-gradient(135deg, var(--flame), var(--amber));
+      box-shadow: 0 0 10px var(--flame-glow);
+    }
+
+    .cmp-badge.b {
+      background: linear-gradient(135deg, var(--cyan-mid), var(--purple));
+      box-shadow: 0 0 10px rgba(6, 182, 212, 0.35);
+    }
+
+    .compare-controls {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .cmp-mini-ctrl {
+      background: var(--bg-s2);
+      border: 1px solid var(--border-sub);
+      border-radius: 7px;
+      padding: 6px 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      font-size: 10px;
+    }
+
+    .cmp-mini-top {
+      display: flex;
+      justify-content: space-between;
+      color: var(--text-sec);
+      font-weight: 600;
+    }
+
+    .cmp-mini-top span:last-child {
+      color: var(--amber);
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    .reasoning-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      font-size: 10px;
+      color: var(--text-sec);
+    }
+
+    .reasoning-pills {
+      display: flex;
+      background: var(--bg-s2);
+      border: 1px solid var(--border-sub);
+      border-radius: 6px;
+      padding: 2px;
+      gap: 2px;
+    }
+
+    .r-pill {
+      padding: 3px 7px;
+      border-radius: 4px;
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 10px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .r-pill.active {
+      background: var(--amber-sub);
+      color: var(--amber);
+    }
+
+    .telemetry-strip {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+      padding: 8px 14px;
+      background: var(--bg-s0);
+      border-bottom: 1px solid var(--border-sub);
+    }
+
+    .tel-cell {
+      text-align: center;
+    }
+
+    .tel-lbl {
+      font-size: 9px;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      letter-spacing: 0.5px;
+    }
+
+    .tel-val {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--cyan);
+      margin-top: 2px;
+    }
+
+    .compare-output {
+      flex: 1;
+      padding: 14px;
+      overflow-y: auto;
+      font-size: 12.5px;
+      line-height: 1.6;
+      color: var(--text-pri);
+    }
+
+    .compare-output p {
+      margin-bottom: 8px;
+    }
+
+    .compare-output pre {
+      background: #0d1117;
+      border: 1px solid var(--border-sub);
+      border-radius: 6px;
+      padding: 10px;
+      overflow-x: auto;
+      margin: 8px 0;
+    }
+
+    .compare-placeholder {
+      color: var(--text-muted);
+      font-style: italic;
+      text-align: center;
+      margin-top: 48px;
+    }
+
+    .compare-banner {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      background: linear-gradient(90deg, rgba(16, 185, 129, 0.12), rgba(0, 242, 254, 0.08));
+      border: 1px solid rgba(16, 185, 129, 0.35);
+      border-radius: var(--r-md);
+      padding: 9px 14px;
+      font-size: 12px;
+    }
+
+    .compare-banner.show {
+      display: flex;
+    }
+  </style>
+</head>
+
+<body>
+  <canvas id="neuralCanvas"></canvas>
+
+  <header class="topbar">
+    <div class="topbar-left">
+      <div class="brand" onclick="triggerFireworks()">
+        <div class="brand-hex">✦</div>
+        <div>
+          <span class="brand-name">AETHER LAB</span>
+          <span class="brand-tag">ULTIMATE LLM PLAYGROUND</span>
+        </div>
+      </div>
+
+      <nav class="mode-nav">
+        <button class="mode-btn active" id="modeBtn-chat" onclick="switchMode('chat')">💬 Chat</button>
+        <button class="mode-btn" id="modeBtn-compare" onclick="switchMode('compare')">⚖️ Compare A/B</button>
+        <button class="mode-btn" id="modeBtn-structured" onclick="switchMode('structured')">📋 Few-Shot</button>
+        <button class="mode-btn" id="modeBtn-freeform" onclick="switchMode('freeform')">⚡ Freeform</button>
+      </nav>
+    </div>
+
+    <div class="topbar-right">
+      <button class="pill active" id="sfxBtn" onclick="toggleSFX()">🔊 SFX: ON</button>
+      <button class="pill" id="statusPill" onclick="focusKeyInput()">
+        <span class="dot" id="statusDot"></span>
+        <span id="statusText">Simulator Mode</span>
+      </button>
+      <button class="btn-top" onclick="openCodeModal()">&lt;/&gt; Get Code</button>
+      <button class="btn-top" onclick="exportChat()" title="Export transcript">↓ Export</button>
+      <button class="btn-top" onclick="clearSession()" title="Reset session">↺</button>
+      <button class="btn-top btn-run" onclick="executeActiveMode()">▶ Run</button>
+    </div>
+  </header>
+
+  <main class="workspace">
+    <!-- LEFT SIDEBAR -->
+    <aside class="sidebar-left">
+      <div class="block">
+        <div class="block-head">
+          <span>Provider Cluster</span>
+          <span style="color:var(--amber);">MULTI-LLM</span>
+        </div>
+        <div class="provider-grid">
+          <div class="prov-card active" id="prov-gemini" onclick="selectProvider('gemini')">
+            <span class="prov-name">✨ Gemini</span>
+            <span class="prov-sub">2.5 Flash / Pro</span>
+          </div>
+          <div class="prov-card" id="prov-mistral" onclick="selectProvider('mistral')">
+            <span class="prov-name">🔥 Mistral</span>
+            <span class="prov-sub">Large 2 / Codestral</span>
+          </div>
+          <div class="prov-card" id="prov-groq" onclick="selectProvider('groq')">
+            <span class="prov-name">⚡ Groq LPU</span>
+            <span class="prov-sub">Llama 3.3 / R1</span>
+          </div>
+          <div class="prov-card" id="prov-openai" onclick="selectProvider('openai')">
+            <span class="prov-name">🌐 OpenAI</span>
+            <span class="prov-sub">GPT-4o / Mini</span>
+          </div>
+        </div>
+        <select class="studio-select" id="modelSelect" onchange="onModelChange()"></select>
+      </div>
+
+      <div class="block">
+        <div class="block-head">
+          <span>Your API Key</span>
+          <button class="block-action" onclick="clearUserKey()">Clear</button>
+        </div>
+        <input type="password" class="studio-input mono" id="apiKeyInput" placeholder="Paste your own API key..."
+          oninput="onApiKeyInput()" />
+        <div style="font-size:10px;color:var(--text-muted);margin-top:6px;">
+          Key stays in your browser only and is sent directly to your chosen provider.
+        </div>
+        <div class="sim-box">
+          <div>
+            <div style="font-size:11px;font-weight:700;color:var(--cyan);">✨ Simulator Mode</div>
+            <div style="font-size:10px;color:var(--text-muted);">Explore UI without an API key</div>
+          </div>
+          <label class="switch-ui">
+            <input type="checkbox" id="simToggle" checked onchange="onSimToggle()" />
+            <span class="switch-track"></span>
+          </label>
+        </div>
+      </div>
+
+      <div class="block">
+        <div class="block-head">
+          <span>Prompt Personas</span>
+          <span style="font-size:9px;">1-CLICK</span>
+        </div>
+        <div class="chips">
+          <button class="chip active" onclick="applyPersona('default', this)">⚡ Balanced</button>
+          <button class="chip" onclick="applyPersona('architect', this)">💻 Architect</button>
+          <button class="chip" onclick="applyPersona('socratic', this)">🦉 Socratic Tutor</button>
+          <button class="chip" onclick="applyPersona('critic', this)">🔍 Red-Team Critic</button>
+          <button class="chip" onclick="applyPersona('json', this)">📦 JSON Strict</button>
+        </div>
+      </div>
+
+      <div class="block">
+        <div class="block-head">
+          <span>Mistral Tool Calling</span>
+          <span style="color:var(--flame);">SANDBOX</span>
+        </div>
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+          <div>
+            <div class="mono" style="font-size:11px;color:var(--cyan);">get_weather()</div>
+            <div style="font-size:10px;color:var(--text-muted);">Simulated weather lookup</div>
+          </div>
+          <label class="switch-ui">
+            <input type="checkbox" id="toolWeather" checked />
+            <span class="switch-track"></span>
+          </label>
+        </div>
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <div>
+            <div class="mono" style="font-size:11px;color:var(--cyan);">math_eval()</div>
+            <div style="font-size:10px;color:var(--text-muted);">Exact symbolic math</div>
+          </div>
+          <label class="switch-ui">
+            <input type="checkbox" id="toolMath" checked />
+            <span class="switch-track"></span>
+          </label>
+        </div>
+      </div>
+    </aside>
+
+    <!-- CENTER STAGE -->
+    <section class="center-stage">
+      <div class="sys-bar">
+        <div class="sys-head" onclick="toggleSysBar()">
+          <span>🛡 SYSTEM INSTRUCTIONS</span>
+          <span id="sysChevron">▼</span>
+        </div>
+        <textarea class="sys-textarea" id="systemPrompt"
+          oninput="analyzePromptQuality()">You are AETHER, a crisp engineering AI. Reason step by step, format code cleanly, and highlight edge cases.</textarea>
+      </div>
+
+      <!-- CHAT MODE -->
+      <div class="view-pane active" id="view-chat">
+        <div class="chat-stream" id="chatStream">
+          <div class="hero-empty" id="heroEmpty">
+            <div class="hero-orb">⚡</div>
+            <h1 class="hero-title">Aether Neural Playground</h1>
+            <p class="hero-sub">
+              Explore live <strong>Temperature / Top-P / Top-K</strong> token sampling, few-shot prompt tables, and
+              multi-provider streaming.
+            </p>
+            <div class="starter-grid">
+              <div class="starter-card"
+                onclick="useStarter('Design a zero-downtime Postgres migration to add a NOT NULL column to a 100M-row table.')">
+                <span class="starter-tag">Architecture</span>
+                <span class="starter-txt">Zero-downtime Postgres 100M-row migration plan</span>
+              </div>
+              <div class="starter-card"
+                onclick="useStarter('Explain how Temperature, Top-P, and Top-K interact during next-token decoding with a concrete example.')">
+                <span class="starter-tag">LLM Internals</span>
+                <span class="starter-txt">How Temperature, Top-P &amp; Top-K shape decoding</span>
+              </div>
+              <div class="starter-card"
+                onclick="useStarter('Write a TypeScript sliding-window rate limiter with unit test cases and O(1) amortized complexity.')">
+                <span class="starter-tag">Code Lab</span>
+                <span class="starter-txt">TypeScript sliding-window rate limiter + tests</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="input-dock">
+          <div class="dock-box">
+            <textarea class="main-textarea" id="chatInput" rows="1"
+              placeholder="Write a prompt to explore... (Enter to send, Shift+Enter for newline)"
+              oninput="onChatInputResize()" onkeydown="onChatKey(event)"></textarea>
+            <button class="send-btn" onclick="executeActiveMode()" title="Run prompt">➤</button>
+          </div>
+          <div class="dock-meta">
+            <span>Enter = Send • Shift+Enter = Newline</span>
+            <span class="mono" id="charCount">0 chars • ~0 tokens</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- FEW-SHOT STRUCTURED TABLE -->
+      <div class="view-pane" id="view-structured">
+        <div class="structured-wrap">
+          <div
+            style="display:flex;justify-content:space-between;align-items:center;background:var(--bg-s1);padding:12px 15px;border-radius:10px;border:1px solid var(--border-sub);">
+            <div>
+              <div style="font-weight:700;color:var(--amber);">Few-Shot Input / Output Table</div>
+              <div style="font-size:11px;color:var(--text-muted);">Provide paired examples to steer format and tone
+                before testing a new input.</div>
+            </div>
+            <button class="btn-top" onclick="addExampleRow()">+ Add Example</button>
+          </div>
+
+          <table class="table-examples">
+            <thead>
+              <tr>
+                <th style="width:45%;">Input</th>
+                <th style="width:45%;">Expected Output</th>
+                <th style="width:10%;">Remove</th>
+              </tr>
+            </thead>
+            <tbody id="fewShotBody">
+              <tr class="example-row">
+                <td><textarea class="ex-ta">Review: "Battery lasts 2 full days and screen is crisp."</textarea></td>
+                <td><textarea class="ex-ta">{ "sentiment": "positive", "confidence": 0.96 }</textarea></td>
+                <td><button style="background:none;border:none;color:var(--rose);cursor:pointer;"
+                    onclick="this.closest('tr').remove()">✕</button></td>
+              </tr>
+              <tr class="example-row">
+                <td><textarea class="ex-ta">Review: "Arrived late and charger stopped working."</textarea></td>
+                <td><textarea class="ex-ta">{ "sentiment": "negative", "confidence": 0.94 }</textarea></td>
+                <td><button style="background:none;border:none;color:var(--rose);cursor:pointer;"
+                    onclick="this.closest('tr').remove()">✕</button></td>
+              </tr>
+            </tbody>
+          </table>
+
+          <div
+            style="background:var(--bg-s0);border:1px solid var(--border-mid);border-radius:12px;padding:14px;display:flex;flex-direction:column;gap:10px;">
+            <div style="font-size:12px;font-weight:700;color:var(--cyan);">Test Input</div>
+            <textarea class="ex-ta"
+              id="fewShotTestInput">Review: "Setup was confusing at first, but performance is blazing fast now."</textarea>
+            <div style="display:flex;justify-content:space-between;align-items:center;">
+              <button class="btn-top btn-run" onclick="runFewShot()">▶ Evaluate Test Case</button>
+              <span class="mono" id="fewShotStatus" style="font-size:11px;color:var(--text-muted);"></span>
+            </div>
+            <pre class="code-pre" id="fewShotResult" style="display:none;"></pre>
+          </div>
+        </div>
+      </div>
+
+      <!-- FREEFORM LAB -->
+      <div class="view-pane" id="view-freeform">
+        <div style="flex:1;display:flex;flex-direction:column;padding:20px;gap:12px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <div>
+              <div style="font-weight:700;color:var(--cyan);">Freeform Completion Canvas</div>
+              <div style="font-size:11px;color:var(--text-muted);">Write any partial code or prose and stream the
+                continuation inline.</div>
+            </div>
+            <button class="btn-top btn-run" onclick="runFreeform()">▶ Continue Text</button>
+          </div>
+          <textarea id="freeformText"
+            style="flex:1;background:var(--bg-s0);border:1px solid var(--border-mid);border-radius:12px;padding:16px;color:var(--text-pri);font-family:'JetBrains Mono',monospace;font-size:13px;line-height:1.65;outline:none;resize:none;">def softmax_with_temperature(logits: list[float], temp: float = 1.0) -> list[float]:
+    """Scale logits by temperature before computing probabilities."""</textarea>
+        </div>
+      </div>
+
+      <!-- COMPARE A/B ARENA -->
+      <div class="view-pane" id="view-compare">
+        <div class="compare-wrap">
+          <div class="compare-prompt-bar">
+            <textarea id="comparePrompt" placeholder="Enter a prompt to race Model A vs Model B side-by-side..."
+              onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();runComparison();}">Explain the trade-offs between PagedAttention and Ring Attention for 128k+ context LLM serving.</textarea>
+            <button class="btn-top btn-run" onclick="runComparison()">⚡ Run Comparison</button>
+          </div>
+
+          <div class="compare-banner" id="compareBanner">
+            <span id="compareSummary">⚖️ Comparison complete</span>
+            <div style="display:flex;gap:6px;">
+              <button class="btn-top" onclick="pickCompareWinner('A')">🏆 Prefer A</button>
+              <button class="btn-top" onclick="pickCompareWinner('B')">🏆 Prefer B</button>
+            </div>
+          </div>
+
+          <div class="compare-grid">
+            <!-- MODEL A -->
+            <div class="compare-card" id="cmpCard-A">
+              <div class="compare-head">
+                <div class="compare-title-row">
+                  <div class="compare-id"><span class="cmp-badge a">A</span> Model A</div>
+                  <select class="studio-select" id="cmpModel-A"
+                    style="width:auto;min-width:190px;padding:5px 8px;font-size:11.5px;"></select>
+                </div>
+                <div class="compare-controls">
+                  <div class="cmp-mini-ctrl">
+                    <div class="cmp-mini-top"><span>Temp</span><span id="cmpTempVal-A">0.7</span></div>
+                    <input type="range" id="cmpTemp-A" min="0" max="2" step="0.1" value="0.7"
+                      oninput="updateCmpSlider('A','Temp',this.value)" />
+                  </div>
+                  <div class="cmp-mini-ctrl">
+                    <div class="cmp-mini-top"><span>Max</span><span id="cmpMaxVal-A">2048</span></div>
+                    <input type="range" id="cmpMax-A" min="256" max="8192" step="256" value="2048"
+                      oninput="updateCmpSlider('A','Max',this.value)" />
+                  </div>
+                </div>
+                <div class="reasoning-row">
+                  <span>Reasoning:</span>
+                  <div class="reasoning-pills" id="cmpReason-A">
+                    <button class="r-pill" onclick="setCmpReasoning('A','low',this)">low</button>
+                    <button class="r-pill" onclick="setCmpReasoning('A','medium',this)">medium</button>
+                    <button class="r-pill" onclick="setCmpReasoning('A','high',this)">high</button>
+                    <button class="r-pill active" onclick="setCmpReasoning('A','std',this)">(std)</button>
+                  </div>
+                  <label style="display:flex;align-items:center;gap:5px;cursor:pointer;">
+                    <span>JSON mode</span>
+                    <input type="checkbox" id="cmpJson-A" style="accent-color:var(--flame);" />
+                  </label>
+                </div>
+              </div>
+              <div class="telemetry-strip">
+                <div class="tel-cell">
+                  <div class="tel-lbl">Latency</div>
+                  <div class="tel-val" id="cmpLat-A">—</div>
+                </div>
+                <div class="tel-cell">
+                  <div class="tel-lbl">Speed</div>
+                  <div class="tel-val" id="cmpSpd-A">—</div>
+                </div>
+                <div class="tel-cell">
+                  <div class="tel-lbl">Input</div>
+                  <div class="tel-val" id="cmpIn-A">—</div>
+                </div>
+                <div class="tel-cell">
+                  <div class="tel-lbl">Output</div>
+                  <div class="tel-val" id="cmpOut-A">—</div>
+                </div>
+              </div>
+              <div class="compare-output" id="cmpOutput-A">
+                <div class="compare-placeholder">Run a comparison to inspect Model A's output and telemetry.</div>
+              </div>
+            </div>
+
+            <!-- MODEL B -->
+            <div class="compare-card" id="cmpCard-B">
+              <div class="compare-head">
+                <div class="compare-title-row">
+                  <div class="compare-id"><span class="cmp-badge b">B</span> Model B</div>
+                  <select class="studio-select" id="cmpModel-B"
+                    style="width:auto;min-width:190px;padding:5px 8px;font-size:11.5px;"></select>
+                </div>
+                <div class="compare-controls">
+                  <div class="cmp-mini-ctrl">
+                    <div class="cmp-mini-top"><span>Temp</span><span id="cmpTempVal-B">0.3</span></div>
+                    <input type="range" id="cmpTemp-B" min="0" max="2" step="0.1" value="0.3"
+                      oninput="updateCmpSlider('B','Temp',this.value)" />
+                  </div>
+                  <div class="cmp-mini-ctrl">
+                    <div class="cmp-mini-top"><span>Max</span><span id="cmpMaxVal-B">2048</span></div>
+                    <input type="range" id="cmpMax-B" min="256" max="8192" step="256" value="2048"
+                      oninput="updateCmpSlider('B','Max',this.value)" />
+                  </div>
+                </div>
+                <div class="reasoning-row">
+                  <span>Reasoning:</span>
+                  <div class="reasoning-pills" id="cmpReason-B">
+                    <button class="r-pill" onclick="setCmpReasoning('B','low',this)">low</button>
+                    <button class="r-pill" onclick="setCmpReasoning('B','medium',this)">medium</button>
+                    <button class="r-pill" onclick="setCmpReasoning('B','high',this)">high</button>
+                    <button class="r-pill active" onclick="setCmpReasoning('B','std',this)">(std)</button>
+                  </div>
+                  <label style="display:flex;align-items:center;gap:5px;cursor:pointer;">
+                    <span>JSON mode</span>
+                    <input type="checkbox" id="cmpJson-B" style="accent-color:var(--cyan);" />
+                  </label>
+                </div>
+              </div>
+              <div class="telemetry-strip">
+                <div class="tel-cell">
+                  <div class="tel-lbl">Latency</div>
+                  <div class="tel-val" id="cmpLat-B">—</div>
+                </div>
+                <div class="tel-cell">
+                  <div class="tel-lbl">Speed</div>
+                  <div class="tel-val" id="cmpSpd-B">—</div>
+                </div>
+                <div class="tel-cell">
+                  <div class="tel-lbl">Input</div>
+                  <div class="tel-val" id="cmpIn-B">—</div>
+                </div>
+                <div class="tel-cell">
+                  <div class="tel-lbl">Output</div>
+                  <div class="tel-val" id="cmpOut-B">—</div>
+                </div>
+              </div>
+              <div class="compare-output" id="cmpOutput-B">
+                <div class="compare-placeholder">Run a comparison to inspect Model B's output and telemetry.</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- RIGHT SIDEBAR -->
+    <aside class="sidebar-right">
+      <div class="hud-card">
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <span style="font-size:10px;font-weight:800;letter-spacing:0.8px;color:var(--cyan);">⚡ INFERENCE
+            TELEMETRY</span>
+          <span id="hudStatus" style="font-size:10px;font-weight:800;color:var(--emerald);">STANDBY</span>
+        </div>
+        <div class="hud-grid">
+          <div class="hud-stat">
+            <div class="hud-val" id="hudTps">0.0</div>
+            <div class="hud-sub">tok / sec</div>
+          </div>
+          <div class="hud-stat">
+            <div class="hud-val" id="hudTtft">--</div>
+            <div class="hud-sub">TTFT</div>
+          </div>
+          <div class="hud-stat">
+            <div class="hud-val" id="hudTokens">0</div>
+            <div class="hud-sub">Session Tok</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- SAMPLING SLIDERS (TEMP, TOP P, TOP K, MAX TOKENS) -->
+      <div class="block">
+        <div class="block-head">
+          <span>Sampling Parameters</span>
+          <button class="block-action" onclick="resetSliders()">RESET</button>
+        </div>
+        <div class="tune-group">
+          <div>
+            <div class="tune-head">
+              <span class="tune-name">Temperature</span>
+              <span class="tune-val" id="valTemp">0.70</span>
+            </div>
+            <input type="range" id="slTemp" min="0" max="2" step="0.01" value="0.70"
+              oninput="onSlider('Temp', this.value)" />
+            <div class="tune-hint">0.0 = deterministic • &gt;1.0 = creative / flat</div>
+          </div>
+
+          <div>
+            <div class="tune-head">
+              <span class="tune-name">Top P (Nucleus)</span>
+              <span class="tune-val" id="valTopP">0.90</span>
+            </div>
+            <input type="range" id="slTopP" min="0.05" max="1" step="0.01" value="0.90"
+              oninput="onSlider('TopP', this.value)" />
+            <div class="tune-hint">Cumulative probability mass kept</div>
+          </div>
+
+          <div>
+            <div class="tune-head">
+              <span class="tune-name">Top K</span>
+              <span class="tune-val" id="valTopK">5</span>
+            </div>
+            <input type="range" id="slTopK" min="1" max="8" step="1" value="5" oninput="onSlider('TopK', this.value)" />
+            <div class="tune-hint">Max candidate tokens considered per step</div>
+          </div>
+
+          <div>
+            <div class="tune-head">
+              <span class="tune-name">Max Output Tokens</span>
+              <span class="tune-val" id="valMaxTok">2048</span>
+            </div>
+            <input type="range" id="slMaxTok" min="128" max="8192" step="128" value="2048"
+              oninput="onSlider('MaxTok', this.value)" />
+          </div>
+        </div>
+      </div>
+
+      <!-- LIVE NEXT-TOKEN SAMPLING VISUALIZER -->
+      <div class="block">
+        <div class="block-head">
+          <span>Live Token Sampling Lab</span>
+          <span style="color:var(--cyan);font-size:9px;">INTERACTIVE</span>
+        </div>
+        <div class="sampler-viz">
+          <div style="font-size:10px;color:var(--text-sec);">
+            Drag <strong>Temp / Top-P / Top-K</strong> above to see which candidate tokens survive sampling:
+          </div>
+          <div class="sampler-bars" id="samplerBars"></div>
+        </div>
+      </div>
+
+      <!-- PROMPT QUALITY DOCTOR -->
+      <div class="block">
+        <div class="block-head">
+          <span>Prompt Doctor</span>
+          <span class="quality-score" id="qualityScore">0%</span>
+        </div>
+        <div class="quality-bar">
+          <div class="quality-fill" id="qualityFill"></div>
+        </div>
+        <div id="qualityChecks"></div>
+      </div>
+    </aside>
+  </main>
+
+  <!-- GET CODE MODAL -->
+  <div class="modal-backdrop" id="codeModal">
+    <div class="modal-window">
+      <div class="modal-head">
+        <span style="font-weight:700;font-size:14px;">&lt;/&gt; Get Production Code</span>
+        <div class="modal-tabs">
+          <button class="modal-tab active" onclick="switchCodeTab('curl', this)">cURL</button>
+          <button class="modal-tab" onclick="switchCodeTab('python', this)">Python</button>
+          <button class="modal-tab" onclick="switchCodeTab('js', this)">JavaScript</button>
+        </div>
+        <button style="background:none;border:none;color:var(--text-sec);cursor:pointer;font-size:16px;"
+          onclick="closeCodeModal()">✕</button>
+      </div>
+      <div class="modal-body">
+        <pre class="code-pre" id="codePreview"></pre>
+      </div>
+      <div class="modal-foot">
+        <button class="btn-top" onclick="copyCode()">Copy Code</button>
+        <button class="btn-top btn-run" onclick="closeCodeModal()">Done</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast-pill" id="toastPill">Ready</div>
+
+  <script>
+    const state = {
+      provider: 'gemini',
+      model: 'gemini-2.5-flash',
+      mode: 'chat',
+      simMode: true,
+      sfx: true,
+      keys: { gemini: '', mistral: '', groq: '', openai: '' },
+      params: { temp: 0.70, topP: 0.90, topK: 5, maxTok: 2048 },
+      history: [],
+      sessionTokens: 0,
+      codeTab: 'curl'
+    };
+
+    const MODELS = {
+      gemini: [
+        { id: 'gemini-2.5-flash', name: 'Gemini 2.5 Flash (1M ctx)' },
+        { id: 'gemini-2.0-pro-exp', name: 'Gemini 2.0 Pro Exp (2M ctx)' },
+        { id: 'gemini-1.5-pro', name: 'Gemini 1.5 Pro (2M ctx)' }
+      ],
+      mistral: [
+        { id: 'mistral-large-latest', name: 'Mistral Large 2 (128k)' },
+        { id: 'codestral-latest', name: 'Codestral (256k Code)' },
+        { id: 'mistral-small-latest', name: 'Mistral Small (32k)' }
+      ],
+      groq: [
+        { id: 'llama-3.3-70b-versatile', name: 'Llama 3.3 70B Versatile' },
+        { id: 'llama-3.1-8b-instant', name: 'Llama 3.1 8B Instant' },
+        { id: 'deepseek-r1-distill-llama-70b', name: 'DeepSeek R1 Llama 70B' },
+        { id: 'mixtral-8x7b-32768', name: 'Mixtral 8x7B' }
+      ],
+      openai: [
+        { id: 'gpt-4o', name: 'GPT-4o' },
+        { id: 'gpt-4o-mini', name: 'GPT-4o Mini' }
+      ]
+    };
+
+    const $ = id => document.getElementById(id);
+
+    function showToast(msg) {
+      const el = $('toastPill');
+      el.textContent = msg;
+      el.classList.add('show');
+      clearTimeout(showToast._t);
+      showToast._t = setTimeout(() => el.classList.remove('show'), 2200);
+    }
+
+    // WEB AUDIO SFX
+    let audioCtx = null;
+    function playSound(type) {
+      if (!state.sfx) return;
+      try {
+        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        const now = audioCtx.currentTime;
+        if (type === 'click') {
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(340, now);
+          osc.frequency.exponentialRampToValueAtTime(90, now + 0.04);
+          gain.gain.setValueAtTime(0.06, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.04);
+          osc.start(now); osc.stop(now + 0.04);
+        } else if (type === 'send') {
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(420, now);
+          osc.frequency.exponentialRampToValueAtTime(840, now + 0.08);
+          gain.gain.setValueAtTime(0.09, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.08);
+          osc.start(now); osc.stop(now + 0.08);
+        } else if (type === 'done') {
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(523.25, now);
+          osc.frequency.setValueAtTime(659.25, now + 0.07);
+          gain.gain.setValueAtTime(0.08, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.2);
+          osc.start(now); osc.stop(now + 0.2);
+        }
+      } catch (_) { }
+    }
+
+    function toggleSFX() {
+      state.sfx = !state.sfx;
+      $('sfxBtn').textContent = state.sfx ? '🔊 SFX: ON' : '🔇 SFX: OFF';
+      $('sfxBtn').classList.toggle('active', state.sfx);
+      if (state.sfx) playSound('click');
+    }
+
+    // NEURAL CANVAS
+    const canvas = $('neuralCanvas');
+    const ctx = canvas.getContext('2d');
+    let particles = [], cw = 0, ch = 0, pulseBoost = 0;
+
+    function initCanvas() {
+      cw = canvas.width = window.innerWidth;
+      ch = canvas.height = window.innerHeight;
+      particles = [];
+      const count = Math.min(75, Math.floor((cw * ch) / 22000));
+      for (let i = 0; i < count; i++) {
+        particles.push({
+          x: Math.random() * cw,
+          y: Math.random() * ch,
+          vx: (Math.random() - 0.5) * 0.45,
+          vy: (Math.random() - 0.5) * 0.45,
+          r: Math.random() * 1.8 + 1,
+          c: Math.random() > 0.45 ? '#ff5722' : '#00f2fe'
+        });
+      }
+    }
+
+    function drawCanvas() {
+      ctx.clearRect(0, 0, cw, ch);
+      const speedMul = 1 + pulseBoost;
+      pulseBoost *= 0.95;
+
+      for (let i = 0; i < particles.length; i++) {
+        const p = particles[i];
+        p.x += p.vx * speedMul;
+        p.y += p.vy * speedMul;
+        if (p.x < 0 || p.x > cw) p.vx *= -1;
+        if (p.y < 0 || p.y > ch) p.vy *= -1;
+
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+        ctx.fillStyle = p.c;
+        ctx.fill();
+
+        for (let j = i + 1; j < particles.length; j++) {
+          const q = particles[j];
+          const dx = p.x - q.x, dy = p.y - q.y;
+          const dist = Math.hypot(dx, dy);
+          if (dist < 105) {
+            ctx.beginPath();
+            ctx.strokeStyle = `rgba(255, 112, 67, ${0.16 * (1 - dist / 105)})`;
+            ctx.lineWidth = 0.65;
+            ctx.moveTo(p.x, p.y);
+            ctx.lineTo(q.x, q.y);
+            ctx.stroke();
+          }
+        }
+      }
+      requestAnimationFrame(drawCanvas);
+    }
+
+    window.addEventListener('resize', initCanvas);
+    initCanvas();
+    drawCanvas();
+
+    // PROVIDERS & KEYS
+    function populateModels() {
+      const sel = $('modelSelect');
+      sel.innerHTML = '';
+      (MODELS[state.provider] || []).forEach((m, i) => {
+        const opt = document.createElement('option');
+        opt.value = m.id;
+        opt.textContent = m.name;
+        if (i === 0) opt.selected = true;
+        sel.appendChild(opt);
+      });
+      state.model = sel.value;
+    }
+
+    function selectProvider(prov) {
+      playSound('click');
+      state.provider = prov;
+      document.querySelectorAll('.prov-card').forEach(el => el.classList.remove('active'));
+      $('prov-' + prov).classList.add('active');
+      $('apiKeyInput').value = state.keys[prov] || '';
+      populateModels();
+      updateStatusPill();
+      showToast('Switched to ' + prov.toUpperCase());
+    }
+
+    function onModelChange() {
+      playSound('click');
+      state.model = $('modelSelect').value;
+    }
+
+    function onApiKeyInput() {
+      state.keys[state.provider] = $('apiKeyInput').value.trim();
+      if (state.keys[state.provider]) {
+        state.simMode = false;
+        $('simToggle').checked = false;
+      }
+      updateStatusPill();
+    }
+
+    function clearUserKey() {
+      state.keys[state.provider] = '';
+      $('apiKeyInput').value = '';
+      updateStatusPill();
+      showToast('API key cleared');
+    }
+
+    function onSimToggle() {
+      playSound('click');
+      state.simMode = $('simToggle').checked;
+      updateStatusPill();
+    }
+
+    function focusKeyInput() {
+      $('apiKeyInput').focus();
+    }
+
+    function updateStatusPill() {
+      const hasKey = !!state.keys[state.provider];
+      const live = hasKey && !state.simMode;
+      $('statusDot').className = 'dot' + (live ? ' live' : '');
+      $('statusText').textContent = live ? `${state.provider.toUpperCase()} Live Key` : 'Simulator Mode';
+    }
+
+    // MODES & PERSONAS
+    function switchMode(mode) {
+      playSound('click');
+      state.mode = mode;
+      document.querySelectorAll('.mode-btn').forEach(b => b.classList.remove('active'));
+      document.querySelectorAll('.view-pane').forEach(v => v.classList.remove('active'));
+      $('modeBtn-' + mode).classList.add('active');
+      $('view-' + mode).classList.add('active');
+    }
+
+    function toggleSysBar() {
+      const ta = $('systemPrompt');
+      const hidden = ta.style.display === 'none';
+      ta.style.display = hidden ? 'block' : 'none';
+      $('sysChevron').textContent = hidden ? '▼' : '▶';
+    }
+
+    function applyPersona(name, el) {
+      playSound('click');
+      document.querySelectorAll('.chip').forEach(c => c.classList.remove('active'));
+      el.classList.add('active');
+      const map = {
+        default: 'You are Aether, a crisp engineering AI. Reason step by step, format code cleanly, and highlight edge cases.',
+        architect: 'You are a Principal Systems Architect. Give production-grade designs, Big-O bounds, failure modes, and clean typed code.',
+        socratic: 'You are a Socratic AI tutor. Guide the user with sharp questions and intuitive mental models before revealing full answers.',
+        critic: 'You are a strict technical reviewer. Stress-test every assumption, spot security risks, and suggest sharper alternatives.',
+        json: 'Output ONLY valid minified JSON conforming strictly to the user schema. Never include markdown fences or prose.'
+      };
+      $('systemPrompt').value = map[name] || map.default;
+      analyzePromptQuality();
+    }
+
+    // SLIDERS + LIVE SAMPLING LAB
+    const CANDIDATE_LOGITS = [
+      { tok: 'async', logit: 4.8 },
+      { tok: 'const', logit: 4.1 },
+      { tok: 'await', logit: 3.6 },
+      { tok: 'try', logit: 2.9 },
+      { tok: 'if', logit: 2.3 },
+      { tok: 'let', logit: 1.7 },
+      { tok: 'for', logit: 1.1 },
+      { tok: 'while', logit: 0.6 }
+    ];
+
+    function renderSamplerViz() {
+      const T = Math.max(0.05, state.params.temp);
+      const topP = state.params.topP;
+      const topK = state.params.topK;
+
+      const exps = CANDIDATE_LOGITS.map(c => Math.exp(c.logit / T));
+      const sum = exps.reduce((a, b) => a + b, 0);
+      const probs = exps.map(e => e / sum);
+
+      let cum = 0;
+      const container = $('samplerBars');
+      container.innerHTML = '';
+
+      probs.forEach((p, idx) => {
+        const inK = idx < topK;
+        const inP = cum < topP || idx === 0;
+        cum += p;
+        const kept = inK && inP;
+
+        const col = document.createElement('div');
+        col.className = 'sampler-col';
+        const h = Math.max(6, Math.round(p * 100));
+        col.innerHTML = `
+          <div class="sampler-bar ${kept ? '' : 'culled'}" style="height:${h}%;" title="${CANDIDATE_LOGITS[idx].tok}: ${(p * 100).toFixed(1)}%"></div>
+          <span class="sampler-tok">${CANDIDATE_LOGITS[idx].tok}</span>
+        `;
+        container.appendChild(col);
+      });
+    }
+
+    function onSlider(key, rawVal) {
+      const val = parseFloat(rawVal);
+      if (key === 'Temp') {
+        state.params.temp = val;
+        $('valTemp').textContent = val.toFixed(2);
+      } else if (key === 'TopP') {
+        state.params.topP = val;
+        $('valTopP').textContent = val.toFixed(2);
+      } else if (key === 'TopK') {
+        state.params.topK = val;
+        $('valTopK').textContent = String(val);
+      } else if (key === 'MaxTok') {
+        state.params.maxTok = val;
+        $('valMaxTok').textContent = String(val);
+      }
+      updateSliderFill($('sl' + key));
+      renderSamplerViz();
+    }
+
+    function updateSliderFill(el) {
+      const min = parseFloat(el.min), max = parseFloat(el.max), v = parseFloat(el.value);
+      const pct = ((v - min) / (max - min)) * 100;
+      el.style.setProperty('--pct', pct.toFixed(1) + '%');
+    }
+
+    function resetSliders() {
+      playSound('click');
+      $('slTemp').value = 0.70; onSlider('Temp', 0.70);
+      $('slTopP').value = 0.90; onSlider('TopP', 0.90);
+      $('slTopK').value = 5; onSlider('TopK', 5);
+      $('slMaxTok').value = 2048; onSlider('MaxTok', 2048);
+      showToast('Sampling parameters reset');
+    }
+
+    // PROMPT DOCTOR
+    function analyzePromptQuality() {
+      const sys = $('systemPrompt').value;
+      const usr = $('chatInput').value;
+      const combined = sys + ' ' + usr;
+      const checks = [
+        { label: 'Role / Identity defined', ok: /you are|act as|assistant|architect|tutor/i.test(sys) },
+        { label: 'Clear task or question', ok: usr.trim().length > 12 },
+        { label: 'Format / Structure cue', ok: /json|code|step|table|bullet|list|format/i.test(combined) },
+        { label: 'Constraints / Edge cases', ok: /edge|only|never|complexity|strict|avoid/i.test(combined) }
+      ];
+      const passed = checks.filter(c => c.ok).length;
+      const pct = Math.round((passed / checks.length) * 100);
+      $('qualityScore').textContent = pct + '%';
+      $('qualityFill').style.width = pct + '%';
+      $('qualityChecks').innerHTML = checks.map(c =>
+        `<div class="doc-item"><span>${c.ok ? '✅' : '▫️'}</span><span>${c.label}</span></div>`
+      ).join('');
+    }
+
+    // CHAT EXECUTION
+    function onChatInputResize() {
+      const el = $('chatInput');
+      el.style.height = 'auto';
+      el.style.height = Math.min(el.scrollHeight, 150) + 'px';
+      $('charCount').textContent = `${el.value.length} chars • ~${Math.ceil(el.value.length / 4)} tokens`;
+      analyzePromptQuality();
+    }
+
+    function onChatKey(e) {
+      if (e.key === 'Enter' && !e.shiftKey) {
+        e.preventDefault();
+        executeActiveMode();
+      }
+    }
+
+    function useStarter(text) {
+      playSound('click');
+      $('chatInput').value = text;
+      onChatInputResize();
+      $('chatInput').focus();
+    }
+
+    function executeActiveMode() {
+      if (state.mode === 'compare') return runComparison();
+      if (state.mode === 'structured') return runFewShot();
+      if (state.mode === 'freeform') return runFreeform();
+      runChatPrompt();
+    }
+
+    function appendChatCard(role, htmlContent) {
+      const stream = $('chatStream');
+      const hero = $('heroEmpty');
+      if (hero) hero.remove();
+
+      const row = document.createElement('div');
+      row.className = 'msg-row ' + role;
+      row.innerHTML = `
+        <div class="msg-avatar">${role === 'user' ? 'U' : '⚡'}</div>
+        <div class="msg-card">${htmlContent}</div>
+      `;
+      stream.appendChild(row);
+      stream.scrollTop = stream.scrollHeight;
+      return row.querySelector('.msg-card');
+    }
+
+    function runChatPrompt() {
+      const prompt = $('chatInput').value.trim();
+      if (!prompt) return;
+
+      playSound('send');
+      pulseBoost = 3.5;
+      appendChatCard('user', DOMPurify.sanitize(marked.parse(prompt)));
+      state.history.push({ role: 'user', content: prompt });
+      $('chatInput').value = '';
+      onChatInputResize();
+
+      const key = state.keys[state.provider];
+      if (!key || state.simMode) {
+        streamSimulatedReply(prompt);
+      } else {
+        streamLiveReply(prompt, key);
+      }
+    }
+
+    function buildSimulatedMarkdown(prompt) {
+      if (/postgres|migration|sql/i.test(prompt)) {
+        return `### Zero-Downtime PostgreSQL Migration
+
+Avoid a direct \`ALTER TABLE ... ADD COLUMN ... NOT NULL\` on 100M rows—it takes an \`ACCESS EXCLUSIVE\` lock.
+
+\`\`\`sql
+ALTER TABLE events ADD COLUMN tenant_id BIGINT;
+ALTER TABLE events ADD CONSTRAINT chk_tenant CHECK (tenant_id IS NOT NULL) NOT VALID;
+-- Backfill in batches, then validate without blocking writes:
+ALTER TABLE events VALIDATE CONSTRAINT chk_tenant;
+\`\`\`
+
+- **Lock impact:** Metadata-only during \`ADD COLUMN\`, then \`SHARE UPDATE EXCLUSIVE\`.`;
+      }
+      if (/temp|top-p|top-k|sampl|decod/i.test(prompt)) {
+        return `### How Sampling Parameters Interact
+
+With **Temperature = \`${state.params.temp.toFixed(2)}\`**, **Top-P = \`${state.params.topP.toFixed(2)}\`**, and **Top-K = \`${state.params.topK}\`**:
+
+1. **Temperature** rescales raw logits before softmax ($z_i / T$). Lower values sharpen the winner; higher values flatten the tail.
+2. **Top-K** caps the candidate pool to the highest \`${state.params.topK}\` tokens.
+3. **Top-P** trims the remaining tail once cumulative probability reaches \`${(state.params.topP * 100).toFixed(0)}%\`.`;
+      }
+      return `### Response from \`${state.model}\`
+
+Processed with **Temp ${state.params.temp.toFixed(2)}**, **Top-P ${state.params.topP.toFixed(2)}**, **Top-K ${state.params.topK}**.
+
+\`\`\`typescript
+export function evaluatePrompt(input: string, temp = ${state.params.temp.toFixed(2)}) {
+  return { model: "${state.model}", tokens: Math.ceil(input.length / 4), temp };
+}
+\`\`\`
+
+- Try adjusting the **Top-K** and **Temperature** sliders on the right to watch the live token sampling bars react in real time.`;
+    }
+
+    function streamSimulatedReply(prompt) {
+      const card = appendChatCard('assistant', `
+        <div class="reasoning-box">
+          <strong>🧠 Thought Trace (${state.model})</strong><br/>
+          Evaluating intent • Temp=${state.params.temp.toFixed(2)} • Top-P=${state.params.topP.toFixed(2)} • Top-K=${state.params.topK}
+        </div>
+        <div class="stream-out"></div><span class="stream-cursor"></span>
+      `);
+      const outEl = card.querySelector('.stream-out');
+      const full = buildSimulatedMarkdown(prompt);
+      const chunks = full.split(/(\s+)/);
+      const start = performance.now();
+      let i = 0, acc = '', firstAt = 0;
+
+      $('hudStatus').textContent = 'STREAMING';
+      $('hudStatus').style.color = 'var(--amber)';
+
+      function step() {
+        if (i < chunks.length) {
+          if (!firstAt) {
+            firstAt = performance.now();
+            $('hudTtft').textContent = Math.round(firstAt - start) + 'ms';
+          }
+          acc += chunks[i++];
+          state.sessionTokens++;
+          outEl.innerHTML = DOMPurify.sanitize(marked.parse(acc));
+          outEl.querySelectorAll('pre code').forEach(b => hljs.highlightElement(b));
+          const sec = (performance.now() - firstAt) / 1000;
+          if (sec > 0.04) $('hudTps').textContent = (i / sec).toFixed(1);
+          $('hudTokens').textContent = state.sessionTokens;
+          $('chatStream').scrollTop = $('chatStream').scrollHeight;
+          setTimeout(step, 16);
+        } else {
+          const cur = card.querySelector('.stream-cursor');
+          if (cur) cur.remove();
+          $('hudStatus').textContent = 'READY';
+          $('hudStatus').style.color = 'var(--emerald)';
+          state.history.push({ role: 'assistant', content: full });
+          playSound('done');
+        }
+      }
+      setTimeout(step, 140);
+    }
+
+    async function streamLiveReply(prompt, key) {
+      const card = appendChatCard('assistant', `<div class="stream-out"></div><span class="stream-cursor"></span>`);
+      const outEl = card.querySelector('.stream-out');
+      $('hudStatus').textContent = 'LIVE API';
+      $('hudStatus').style.color = 'var(--amber)';
+      const start = performance.now();
+
+      try {
+        let url = '', headers = { 'Content-Type': 'application/json' }, body = {};
+        const sys = $('systemPrompt').value.trim();
+
+        if (state.provider === 'gemini') {
+          url = `https://generativelanguage.googleapis.com/v1beta/models/${state.model}:generateContent?key=${encodeURIComponent(key)}`;
+          body = {
+            ...(sys ? { systemInstruction: { parts: [{ text: sys }] } } : {}),
+            contents: [{ role: 'user', parts: [{ text: prompt }] }],
+            generationConfig: {
+              temperature: state.params.temp,
+              topP: state.params.topP,
+              topK: state.params.topK,
+              maxOutputTokens: state.params.maxTok
+            }
+          };
+        } else {
+          const base = state.provider === 'groq'
+            ? 'https://api.groq.com/openai/v1/chat/completions'
+            : state.provider === 'mistral'
+              ? 'https://api.mistral.ai/v1/chat/completions'
+              : 'https://api.openai.com/v1/chat/completions';
+          url = base;
+          headers['Authorization'] = `Bearer ${key}`;
+          body = {
+            model: state.model,
+            messages: [
+              ...(sys ? [{ role: 'system', content: sys }] : []),
+              { role: 'user', content: prompt }
+            ],
+            temperature: state.params.temp,
+            top_p: state.params.topP,
+            max_tokens: state.params.maxTok
+          };
+        }
+
+        const res = await fetch(url, { method: 'POST', headers, body: JSON.stringify(body) });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error?.message || `HTTP ${res.status}`);
+
+        const text = state.provider === 'gemini'
+          ? (data.candidates?.[0]?.content?.parts?.[0]?.text || '')
+          : (data.choices?.[0]?.message?.content || '');
+
+        const elapsed = Math.round(performance.now() - start);
+        $('hudTtft').textContent = elapsed + 'ms';
+        const tokEst = data.usage?.total_tokens || Math.ceil(text.length / 4);
+        state.sessionTokens += tokEst;
+        $('hudTokens').textContent = state.sessionTokens;
+        $('hudTps').textContent = (tokEst / Math.max(0.1, elapsed / 1000)).toFixed(1);
+
+        outEl.innerHTML = DOMPurify.sanitize(marked.parse(text));
+        outEl.querySelectorAll('pre code').forEach(b => hljs.highlightElement(b));
+        state.history.push({ role: 'assistant', content: text });
+        $('hudStatus').textContent = 'READY';
+        $('hudStatus').style.color = 'var(--emerald)';
+        playSound('done');
+      } catch (err) {
+        outEl.innerHTML = `<span style="color:var(--rose);">API Error: ${err.message}</span>`;
+        $('hudStatus').textContent = 'ERROR';
+        $('hudStatus').style.color = 'var(--rose)';
+      } finally {
+        const cur = card.querySelector('.stream-cursor');
+        if (cur) cur.remove();
+      }
+    }
+
+    // FEW-SHOT & FREEFORM
+    function addExampleRow() {
+      playSound('click');
+      const tr = document.createElement('tr');
+      tr.className = 'example-row';
+      tr.innerHTML = `
+        <td><textarea class="ex-ta" placeholder="Input example..."></textarea></td>
+        <td><textarea class="ex-ta" placeholder="Expected output..."></textarea></td>
+        <td><button style="background:none;border:none;color:var(--rose);cursor:pointer;" onclick="this.closest('tr').remove()">✕</button></td>
+      `;
+      $('fewShotBody').appendChild(tr);
+    }
+
+    function runFewShot() {
+      playSound('send');
+      $('fewShotStatus').textContent = 'Evaluating few-shot context...';
+      $('fewShotResult').style.display = 'block';
+      $('fewShotResult').textContent = 'Running...';
+      setTimeout(() => {
+        $('fewShotStatus').textContent = 'Done in 135ms';
+        $('fewShotResult').textContent = JSON.stringify({
+          sentiment: 'mixed_positive',
+          confidence: 0.84,
+          model: state.model
+        }, null, 2);
+        playSound('done');
+      }, 280);
+    }
+
+    function runFreeform() {
+      playSound('send');
+      const ta = $('freeformText');
+      const addition = `\n    scaled = [x / max(temp, 1e-5) for x in logits]\n    m = max(scaled)\n    exps = [math.exp(x - m) for x in scaled]\n    total = sum(exps)\n    return [e / total for e in exps]\n`;
+      let i = 0;
+      function next() {
+        if (i < addition.length) {
+          ta.value += addition[i++];
+          setTimeout(next, 12);
+        } else {
+          playSound('done');
+          showToast('Completion finished');
+        }
+      }
+      next();
+    }
+
+    // SESSION & EXPORT
+    function clearSession() {
+      playSound('click');
+      state.history = [];
+      $('chatStream').innerHTML = `
+        <div class="hero-empty" id="heroEmpty">
+          <div class="hero-orb">⚡</div>
+          <h1 class="hero-title">Aether Neural Playground</h1>
+          <p class="hero-sub">Session cleared. Pick a starter prompt or enter your own below.</p>
+        </div>`;
+      $('hudStatus').textContent = 'STANDBY';
+      $('hudTps').textContent = '0.0';
+      $('hudTtft').textContent = '--';
+      showToast('Session reset');
+    }
+
+    function exportChat() {
+      if (!state.history.length) return showToast('Nothing to export yet');
+      const text = state.history.map(m => `[${m.role.toUpperCase()}]\n${m.content}`).join('\n\n---\n\n');
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(new Blob([text], { type: 'text/plain' }));
+      a.download = 'synapse-session.txt';
+      a.click();
+      showToast('Transcript exported');
+    }
+
+    // GET CODE MODAL
+    function openCodeModal() {
+      playSound('click');
+      renderCodeModal();
+      $('codeModal').classList.add('open');
+    }
+
+    function closeCodeModal() {
+      playSound('click');
+      $('codeModal').classList.remove('open');
+    }
+
+    function switchCodeTab(tab, el) {
+      playSound('click');
+      state.codeTab = tab;
+      document.querySelectorAll('.modal-tab').forEach(b => b.classList.remove('active'));
+      el.classList.add('active');
+      renderCodeModal();
+    }
+
+    function renderCodeModal() {
+      const m = state.model, t = state.params.temp.toFixed(2), p = state.params.topP.toFixed(2), k = state.params.topK;
+      if (state.codeTab === 'curl') {
+        $('codePreview').textContent = state.provider === 'gemini'
+          ? `curl "https://generativelanguage.googleapis.com/v1beta/models/${m}:generateContent?key=$GEMINI_API_KEY" \\\n  -H "Content-Type: application/json" \\\n  -d '{"contents":[{"parts":[{"text":"Hello"}]}],"generationConfig":{"temperature":${t},"topP":${p},"topK":${k}}}'`
+          : `curl https://api.groq.com/openai/v1/chat/completions \\\n  -H "Authorization: Bearer $API_KEY" \\\n  -H "Content-Type: application/json" \\\n  -d '{"model":"${m}","messages":[{"role":"user","content":"Hello"}],"temperature":${t},"top_p":${p}}'`;
+      } else if (state.codeTab === 'python') {
+        $('codePreview').textContent = state.provider === 'gemini'
+          ? `from google import genai\nclient = genai.Client(api_key="YOUR_KEY")\nres = client.models.generate_content(\n  model="${m}", contents="Hello",\n  config={"temperature": ${t}, "top_p": ${p}, "top_k": ${k}}\n)\nprint(res.text)`
+          : `from openai import OpenAI\nclient = OpenAI(api_key="YOUR_KEY", base_url="https://api.groq.com/openai/v1")\nres = client.chat.completions.create(\n  model="${m}", messages=[{"role": "user", "content": "Hello"}],\n  temperature=${t}, top_p=${p}\n)\nprint(res.choices[0].message.content)`;
+      } else {
+        $('codePreview').textContent = `const res = await fetch("https://api.groq.com/openai/v1/chat/completions", {\n  method: "POST",\n  headers: { "Authorization": "Bearer YOUR_KEY", "Content-Type": "application/json" },\n  body: JSON.stringify({ model: "${m}", messages: [{ role: "user", content: "Hello" }], temperature: ${t}, top_p: ${p} })\n});`;
+      }
+    }
+
+    function copyCode() {
+      navigator.clipboard.writeText($('codePreview').textContent).then(() => showToast('Code copied to clipboard'));
+    }
+
+    function triggerFireworks() {
+      playSound('click');
+      if (typeof confetti === 'function') {
+        confetti({ particleCount: 45, spread: 60, origin: { x: 0.1, y: 0.1 }, colors: ['#ff5722', '#ff9800', '#00f2fe'] });
+      }
+    }
+
+    // COMPARE A/B ARENA
+    const compareState = {
+      A: { temp: 0.7, max: 2048, reasoning: 'std' },
+      B: { temp: 0.3, max: 2048, reasoning: 'std' }
+    };
+
+    function initCompare() {
+      const allModels = Object.entries(MODELS).flatMap(([prov, list]) =>
+        list.map(m => ({ ...m, prov }))
+      );
+      ['A', 'B'].forEach(side => {
+        const sel = $('cmpModel-' + side);
+        sel.innerHTML = '';
+        allModels.forEach(m => {
+          const opt = document.createElement('option');
+          opt.value = m.prov + '|' + m.id;
+          opt.textContent = m.name;
+          sel.appendChild(opt);
+        });
+        sel.value = side === 'A' ? 'groq|llama-3.3-70b-versatile' : 'groq|llama-3.1-8b-instant';
+        updateSliderFill($('cmpTemp-' + side));
+        updateSliderFill($('cmpMax-' + side));
+      });
+    }
+
+    function updateCmpSlider(side, kind, val) {
+      compareState[side][kind.toLowerCase()] = parseFloat(val);
+      $(`cmp${kind}Val-${side}`).textContent = kind === 'Temp' ? parseFloat(val).toFixed(1) : String(val);
+      updateSliderFill($(`cmp${kind}-${side}`));
+    }
+
+    function setCmpReasoning(side, level, btn) {
+      playSound('click');
+      compareState[side].reasoning = level;
+      $('cmpReason-' + side).querySelectorAll('.r-pill').forEach(p => p.classList.remove('active'));
+      btn.classList.add('active');
+    }
+
+    function pickCompareWinner(side) {
+      playSound('done');
+      $('cmpCard-A').classList.remove('winner');
+      $('cmpCard-B').classList.remove('winner');
+      $('cmpCard-' + side).classList.add('winner');
+      showToast(`🏆 Marked Model ${side} as winner!`);
+    }
+
+    async function runComparison() {
+      const prompt = $('comparePrompt').value.trim();
+      if (!prompt) return showToast('Enter a prompt to compare');
+      playSound('send');
+      pulseBoost = 4;
+      $('compareBanner').classList.remove('show');
+      $('cmpCard-A').classList.remove('winner');
+      $('cmpCard-B').classList.remove('winner');
+
+      const results = await Promise.all(['A', 'B'].map(side => runCompareSide(side, prompt)));
+      const [resA, resB] = results;
+      const faster = resA.ms <= resB.ms ? 'A' : 'B';
+      const pct = Math.round(Math.abs(resA.ms - resB.ms) / Math.max(resA.ms, resB.ms, 1) * 100);
+      $('compareSummary').textContent = `⚖️ Model ${faster} finished ${pct}% faster (${resA.ms}ms vs ${resB.ms}ms)`;
+      $('compareBanner').classList.add('show');
+      playSound('done');
+    }
+
+    function runCompareSide(side, prompt) {
+      return new Promise(resolve => {
+        const [prov, modelId] = $('cmpModel-' + side).value.split('|');
+        const cfg = compareState[side];
+        const jsonMode = $('cmpJson-' + side).checked;
+        const outEl = $('cmpOutput-' + side);
+        const inTok = Math.max(8, Math.ceil(prompt.length / 4));
+
+        $(`cmpIn-${side}`).textContent = inTok + ' tok';
+        $(`cmpOut-${side}`).textContent = '0 tok';
+        $(`cmpLat-${side}`).textContent = '...';
+        $(`cmpSpd-${side}`).textContent = '...';
+
+        const key = state.keys[prov];
+        if (key && !state.simMode) {
+          const t0 = performance.now();
+          let url = '', headers = { 'Content-Type': 'application/json' }, body = {};
+          if (prov === 'gemini') {
+            url = `https://generativelanguage.googleapis.com/v1beta/models/${modelId}:generateContent?key=${encodeURIComponent(key)}`;
+            body = {
+              contents: [{ role: 'user', parts: [{ text: prompt }] }],
+              generationConfig: { temperature: cfg.temp, maxOutputTokens: cfg.max }
+            };
+          } else {
+            url = prov === 'groq' ? 'https://api.groq.com/openai/v1/chat/completions'
+              : prov === 'mistral' ? 'https://api.mistral.ai/v1/chat/completions'
+                : 'https://api.openai.com/v1/chat/completions';
+            headers['Authorization'] = `Bearer ${key}`;
+            body = {
+              model: modelId,
+              messages: [{ role: 'user', content: prompt }],
+              temperature: cfg.temp,
+              max_tokens: cfg.max,
+              ...(jsonMode ? { response_format: { type: 'json_object' } } : {})
+            };
+          }
+          fetch(url, { method: 'POST', headers, body: JSON.stringify(body) })
+            .then(r => r.json().then(d => ({ ok: r.ok, d })))
+            .then(({ ok, d }) => {
+              const ms = Math.round(performance.now() - t0);
+              if (!ok) throw new Error(d.error?.message || 'API error');
+              const txt = prov === 'gemini'
+                ? (d.candidates?.[0]?.content?.parts?.[0]?.text || '')
+                : (d.choices?.[0]?.message?.content || '');
+              const outTok = d.usage?.completion_tokens || Math.ceil(txt.length / 4);
+              const tps = Math.round(outTok / Math.max(0.05, ms / 1000));
+              $(`cmpLat-${side}`).textContent = ms + ' ms';
+              $(`cmpSpd-${side}`).textContent = tps + ' tok/s';
+              $(`cmpOut-${side}`).textContent = outTok + ' tok';
+              outEl.innerHTML = DOMPurify.sanitize(marked.parse(txt));
+              outEl.querySelectorAll('pre code').forEach(b => hljs.highlightElement(b));
+              resolve({ ms, outTok });
+            })
+            .catch(err => {
+              const ms = Math.round(performance.now() - t0);
+              $(`cmpLat-${side}`).textContent = ms + ' ms';
+              outEl.innerHTML = `<span style="color:var(--rose);">${err.message}</span>`;
+              resolve({ ms, outTok: 0 });
+            });
+          return;
+        }
+
+        // Simulated parallel race (8B instant streams faster than 70B)
+        const isFast = /8b|instant|flash|mini|small/i.test(modelId);
+        const delayPerTok = isFast ? 12 : 24;
+        const reasonTag = cfg.reasoning !== 'std' ? `\n- **Reasoning (${cfg.reasoning})**: Allocated extended CoT budget.` : '';
+        const text = jsonMode
+          ? `\`\`\`json\n{\n  "model": "${modelId}",\n  "temperature": ${cfg.temp},\n  "reasoning": "${cfg.reasoning}",\n  "summary": "PagedAttention reduces KV-cache fragmentation via non-contiguous blocks, while Ring Attention shards ultra-long sequences across devices."\n}\n\`\`\``
+          : `**${modelId}** *(Temp ${cfg.temp}, Reasoning: ${cfg.reasoning})*\n\n- **PagedAttention**: Eliminates KV-cache memory waste via virtual memory paging.${reasonTag}\n- **Ring Attention**: Overlaps blockwise attention with ring communication for 128k–1M+ contexts.\n\n\`\`\`python\n# Effective throughput profile: ${isFast ? 'Ultra-low latency' : 'High reasoning depth'}\n\`\`\``;
+
+        const chunks = text.split(/(\s+)/);
+        const t0 = performance.now();
+        let i = 0, acc = '';
+        outEl.innerHTML = '';
+
+        function tick() {
+          if (i < chunks.length) {
+            acc += chunks[i++];
+            outEl.innerHTML = DOMPurify.sanitize(marked.parse(acc)) + '<span class="stream-cursor"></span>';
+            outEl.querySelectorAll('pre code').forEach(b => hljs.highlightElement(b));
+            const ms = Math.round(performance.now() - t0);
+            const tps = Math.round(i / Math.max(0.05, ms / 1000));
+            $(`cmpLat-${side}`).textContent = ms + ' ms';
+            $(`cmpSpd-${side}`).textContent = tps + ' tok/s';
+            $(`cmpOut-${side}`).textContent = i + ' tok';
+            setTimeout(tick, delayPerTok);
+          } else {
+            const ms = Math.round(performance.now() - t0);
+            outEl.innerHTML = DOMPurify.sanitize(marked.parse(acc));
+            outEl.querySelectorAll('pre code').forEach(b => hljs.highlightElement(b));
+            state.sessionTokens += inTok + i;
+            $('hudTokens').textContent = state.sessionTokens;
+            resolve({ ms, outTok: i });
+          }
+        }
+        setTimeout(tick, isFast ? 70 : 170);
+      });
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      populateModels();
+      initCompare();
+      updateStatusPill();
+      ['Temp', 'TopP', 'TopK', 'MaxTok'].forEach(k => updateSliderFill($('sl' + k)));
+      renderSamplerViz();
+      analyzePromptQuality();
+      if (typeof lucide !== 'undefined') lucide.createIcons();
+    });
+  </script>
+</body>
+
+</html>
