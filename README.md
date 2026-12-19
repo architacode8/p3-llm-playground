@@ -2,10 +2,6 @@
 
 A client-side LLM engineering & prompt exploration workstation inspired by **Google AI Studio** and **Mistral AI**.
 
-## Files
-- [llm-playground.html](llm-playg/llm-playground.html) — Complete single-file playground (no build step, no bundled API keys).
-- [perplexity-engine/index.html](perplexity-engine/index.html) — Token-probability & perplexity explorer.
-
 ## Key Features in AETHER LAB
 - **4 Interactive Modes**:
   - **Chat**: Multi-turn streaming conversation with system instructions, 1-click personas, and Chain-of-Thought trace cards.
